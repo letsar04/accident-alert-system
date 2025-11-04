@@ -14,12 +14,23 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+model User {
+  id          Int      @id @default(autoincrement())
+  email       String   @unique
+  password    String
+  name        String
+  createdAt   DateTime @default(now())
+  reports     Report[]
+}
+
 model Report {
   id          Int      @id @default(autoincrement())
-  user_id     String
+  user_id     Int
   gps_lat     Float
   gps_long    Float
   severity    String
   description String
   createdAt   DateTime @default(now())
+
+  user        User     @relation(fields: [user_id], references: [id])
 }
