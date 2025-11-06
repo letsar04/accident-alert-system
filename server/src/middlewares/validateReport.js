@@ -2,10 +2,6 @@ import Joi from "joi";
 
 // === Schéma de validation pour un rapport d'accident ===
 const reportSchema = Joi.object({
-  user_id: Joi.number().integer().required().messages({
-    "any.required": "L'identifiant utilisateur est requis",
-    "number.base": "user_id doit être un nombre"
-  }),
   gps_lat: Joi.number().required().messages({
     "any.required": "La latitude GPS est requise",
     "number.base": "gps_lat doit être un nombre"
