@@ -1,4 +1,5 @@
 import { PrismaClient } from '../../generated/prisma/index.js';
+import { sendAccidentAlert } from '../utils/emailService.js';
 
 const prisma = new PrismaClient();
 
@@ -42,6 +43,17 @@ export const createReport = async (req, res) => {
     const report = await prisma.report.create({
       data: { user_id: Number(userId), gps_lat: Number(gps_lat), gps_long: Number(gps_long), severity, description },
     });
+
+    // Si la gravité est sévère, déclencher l'envoi d'un email d'alerte (fire-and-forget)
+    try {
+      const sev = (severity || '').toString().toLowerCase();
+      if (sev === 'sévère' || sev === 'severe' || sev === 'sévere' || sev === 'sévère') {
+        // appel asynchrone sans bloquer la réponse
+        sendAccidentAlert(report);
+      }
+    } catch (e) {
+      console.error('Erreur lors du déclenchement de l\'alerte email :', e);
+    }
 
     res.status(201).json(report);
   } catch (error) {
