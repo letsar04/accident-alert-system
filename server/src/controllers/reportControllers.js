@@ -29,21 +29,24 @@ export const getReportById = async (req, res) => {
 
 export const createReport = async (req, res) => {
   try {
-    const { user_id, gps_lat, gps_long, severity, description } = req.body;
+    const { gps_lat, gps_long, severity, description } = req.body;
+
+    // Récupérer l'utilisateur depuis le token (middleware authenticateToken)
+    const userId = req.user?.id || req.user?.userId;
 
     // Validation simple
-    if (!user_id || !gps_lat || !gps_long || !severity) {
+    if (!userId || gps_lat === undefined || gps_long === undefined || !severity) {
       return res.status(400).json({ error: "Champs requis manquants" });
     }
 
     const report = await prisma.report.create({
-      data: { user_id, gps_lat, gps_long, severity, description },
+      data: { user_id: Number(userId), gps_lat: Number(gps_lat), gps_long: Number(gps_long), severity, description },
     });
 
     res.status(201).json(report);
   } catch (error) {
     console.error(error);
-    res.status(500).json({ error: "Erreur lors de la création du rapport" });
+    res.status(500).json({ error: "Erreur lors de la création du rapport", details: error.message });
   }
 };
 
